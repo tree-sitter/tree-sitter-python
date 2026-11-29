@@ -19,6 +19,7 @@ enum TokenType {
     CLOSE_BRACKET,
     CLOSE_BRACE,
     EXCEPT,
+    LINE_CONTINUATION,
 };
 
 typedef enum {
@@ -211,6 +212,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     lexer->mark_end(lexer);
 
     bool found_end_of_line = false;
+    bool line_continuation_at_eof = false;
+    bool skipped_extra = false;
     uint16_t indent_length = 0;
     int32_t first_comment_indent_length = -1;
     for (;;) {
@@ -240,17 +243,29 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             if (first_comment_indent_length == -1) {
                 first_comment_indent_length = (int32_t)indent_length;
             }
+            skipped_extra = true;
             while (lexer->lookahead && lexer->lookahead != '\n') {
                 skip(lexer);
             }
             skip(lexer);
             indent_length = 0;
         } else if (lexer->lookahead == '\\') {
-            skip(lexer);
+            advance(lexer);
             if (lexer->lookahead == '\r') {
-                skip(lexer);
+                advance(lexer);
             }
-            if (lexer->lookahead == '\n' || lexer->eof(lexer)) {
+            if (lexer->eof(lexer)) {
+                // A line continuation at the end of input has no new line for the
+                // `line_continuation` token to match, so return it from here, after any
+                // indent, dedent or new line. A comment or line continuation skipped before it
+                // would end up inside the token, so leave those to the lexer first.
+                line_continuation_at_eof = valid_symbols[LINE_CONTINUATION] && !skipped_extra;
+                indent_length = 0;
+                found_end_of_line = true;
+                break;
+            }
+            if (lexer->lookahead == '\n') {
+                skipped_extra = true;
                 skip(lexer);
             } else {
                 return false;
@@ -296,6 +311,12 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             lexer->result_symbol = NEWLINE;
             return true;
         }
+    }
+
+    if (line_continuation_at_eof) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = LINE_CONTINUATION;
+        return true;
     }
 
     if (first_comment_indent_length == -1 && valid_symbols[STRING_START]) {

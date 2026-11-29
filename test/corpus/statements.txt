@@ -1556,3 +1556,16 @@ def more_generic[T, *Ts, **P]():
                               (identifier)))))))))))))
       (return_statement
         (identifier)))))
+
+================================================================================
+Line continuation at the end of input
+================================================================================
+
+x = 1 \
+--------------------------------------------------------------------------------
+
+(module
+  (assignment
+    left: (identifier)
+    right: (integer))
+  (line_continuation))
