@@ -6156,31 +6156,17 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "\r"
-                      },
-                      {
-                        "type": "BLANK"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "\n"
-                  }
-                ]
+                "type": "STRING",
+                "value": "\r"
               },
               {
-                "type": "STRING",
-                "value": "\u0000"
+                "type": "BLANK"
               }
             ]
+          },
+          {
+            "type": "STRING",
+            "value": "\n"
           }
         ]
       }
@@ -6295,6 +6281,10 @@
     {
       "type": "STRING",
       "value": "except"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "line_continuation"
     }
   ],
   "inline": [
@@ -6306,8 +6296,6 @@
     "keyword_identifier"
   ],
   "supertypes": [
-    "_simple_statement",
-    "_compound_statement",
     "expression_statement",
     "expression",
     "primary_expression",

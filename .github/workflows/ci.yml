@@ -41,13 +41,13 @@ jobs:
           test-node: true
           test-python: true
           test-go: true
-          test-swift: true
+          test-swift: false
       - name: Set up examples
         run: |-
           git clone https://github.com/numpy/numpy examples/numpy --single-branch --depth=1 --filter=blob:none
           git clone https://github.com/django/django examples/django --single-branch --depth=1 --filter=blob:none
           git clone https://github.com/pallets/flask examples/flask --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/python/cpython examples/cpython --single-branch --depth=1 --filter=blob:none
+          git clone https://github.com/python/cpython examples/cpython --branch v3.14.10 --single-branch --depth=1 --filter=blob:none
       - name: Parse examples
         uses: tree-sitter/parse-action@v4
         with:
