@@ -66,6 +66,51 @@ c[::]
     (slice)))
 
 ================================================================================
+Starred string literals in subscripts
+================================================================================
+
+values[*'ab']
+values[1:3, *'a' 'b']
+for values[*'id'] in rows: pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (subscript
+    (identifier)
+    (list_splat
+      (string
+        (string_start)
+        (string_content)
+        (string_end))))
+  (subscript
+    (identifier)
+    (slice
+      (integer)
+      (integer))
+    (list_splat
+      (concatenated_string
+        (string
+          (string_start)
+          (string_content)
+          (string_end))
+        (string
+          (string_start)
+          (string_content)
+          (string_end)))))
+  (for_statement
+    (subscript
+      (identifier)
+      (list_splat
+        (string
+          (string_start)
+          (string_content)
+          (string_end))))
+    (identifier)
+    (block
+      (pass_statement))))
+
+================================================================================
 Attribute references
 ================================================================================
 
