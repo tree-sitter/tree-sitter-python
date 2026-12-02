@@ -72,3 +72,25 @@ def test_incomplete_call():
         (comment)
         (block
           (pass_statement))))))
+
+========================
+Double-starred subscript
+:error
+========================
+
+values[**keys]
+
+---
+
+(ERROR)
+
+================================================
+Unparenthesized assignment in a starred subscript
+:error
+================================================
+
+values[*key := values]
+
+---
+
+(ERROR)
