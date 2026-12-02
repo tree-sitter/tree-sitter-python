@@ -1876,8 +1876,13 @@
             "type": "FIELD",
             "name": "left",
             "content": {
-              "type": "SYMBOL",
-              "name": "type"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_type_alias_name"
+              },
+              "named": true,
+              "value": "type"
             }
           },
           {
@@ -1894,6 +1899,19 @@
           }
         ]
       }
+    },
+    "_type_alias_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "generic_type"
+        }
+      ]
     },
     "class_definition": {
       "type": "SEQ",
@@ -6252,10 +6270,6 @@
     ],
     [
       "print_statement",
-      "primary_expression"
-    ],
-    [
-      "type_alias_statement",
       "primary_expression"
     ],
     [

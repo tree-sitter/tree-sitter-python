@@ -53,7 +53,6 @@ module.exports = grammar({
     [$.with_item, $._collection_elements],
     [$.named_expression, $.as_pattern],
     [$.print_statement, $.primary_expression],
-    [$.type_alias_statement, $.primary_expression],
     [$.match_statement, $.primary_expression],
   ],
 
@@ -462,10 +461,11 @@ module.exports = grammar({
 
     type_alias_statement: $ => prec.dynamic(1, seq(
       'type',
-      field('left', $.type),
+      field('left', alias($._type_alias_name, $.type)),
       '=',
       field('right', $.type),
     )),
+    _type_alias_name: $ => choice($.identifier, $.generic_type),
 
     class_definition: $ => seq(
       'class',

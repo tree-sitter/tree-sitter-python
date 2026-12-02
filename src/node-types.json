@@ -2957,6 +2957,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "member_type",
           "named": true
         },
