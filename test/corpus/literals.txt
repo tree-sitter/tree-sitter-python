@@ -698,6 +698,7 @@ Lists
 [*a.b]
 [*a[b].c]
 [*a()]
+[*a.b(c).d]
 
 --------------------------------------------------------------------------------
 
@@ -718,22 +719,32 @@ Lists
     (list_splat
       (identifier)))
   (list
-    (attribute
-      (list_splat
-        (identifier))
-      (identifier)))
+    (list_splat
+      (attribute
+        (identifier)
+        (identifier))))
   (list
-    (attribute
-      (subscript
-        (list_splat
+    (list_splat
+      (attribute
+        (subscript
+          (identifier)
           (identifier))
-        (identifier))
-      (identifier)))
+        (identifier))))
   (list
-    (call
-      (list_splat
-        (identifier))
-      (argument_list))))
+    (list_splat
+      (call
+        (identifier)
+        (argument_list))))
+  (list
+    (list_splat
+      (attribute
+        (call
+          (attribute
+            (identifier)
+            (identifier))
+          (argument_list
+            (identifier)))
+        (identifier)))))
 
 ================================================================================
 List comprehensions
@@ -878,6 +889,7 @@ Sets
 
 {a, b, c,}
 {*{}}
+{*a.b}
 
 --------------------------------------------------------------------------------
 
@@ -888,7 +900,12 @@ Sets
     (identifier))
   (set
     (list_splat
-      (dictionary))))
+      (dictionary)))
+  (set
+    (list_splat
+      (attribute
+        (identifier)
+        (identifier)))))
 
 ================================================================================
 Set comprehensions
