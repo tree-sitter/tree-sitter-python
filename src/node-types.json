@@ -1263,6 +1263,46 @@
     }
   },
   {
+    "type": "default_type_parameter",
+    "named": true,
+    "fields": {
+      "bound": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      },
+      "default": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
+          {
+            "type": "list_splat",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "delete_statement",
     "named": true,
     "fields": {},
@@ -2989,6 +3029,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "member_type",
           "named": true
         },
@@ -3037,6 +3081,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "default_type_parameter",
+          "named": true
+        },
         {
           "type": "type",
           "named": true
