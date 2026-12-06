@@ -1370,6 +1370,104 @@ foo; bar;
   (identifier))
 
 ================================================================================
+Type parameter defaults
+================================================================================
+
+class Container[T = str]: ...
+def convert[T: Base = Derived](x: T): ...
+type Box[T, U = list[T],] = tuple[T, U]
+type Callback[**P = [int, str]] = Callable[P, int]
+class Row[*Ts = *tuple[int, ...]]: ...
+type Alias[type = int] = type
+
+--------------------------------------------------------------------------------
+
+(module
+  (class_definition
+    (identifier)
+    (type_parameter
+      (default_type_parameter
+        (identifier)
+        (identifier)))
+    (block
+      (ellipsis)))
+  (function_definition
+    (identifier)
+    (type_parameter
+      (default_type_parameter
+        (identifier)
+        (type
+          (identifier))
+        (identifier)))
+    (parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier))))
+    (block
+      (ellipsis)))
+  (type_alias_statement
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (type
+            (identifier))
+          (default_type_parameter
+            (identifier)
+            (subscript
+              (identifier)
+              (identifier))))))
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (type
+            (identifier))
+          (type
+            (identifier))))))
+  (type_alias_statement
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (default_type_parameter
+            (identifier)
+            (list
+              (identifier)
+              (identifier))))))
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (type
+            (identifier))
+          (type
+            (identifier))))))
+  (class_definition
+    (identifier)
+    (type_parameter
+      (default_type_parameter
+        (identifier)
+        (list_splat
+          (subscript
+            (identifier)
+            (identifier)
+            (ellipsis)))))
+    (block
+      (ellipsis)))
+  (type_alias_statement
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (default_type_parameter
+            (identifier)
+            (identifier)))))
+    (type
+      (identifier))))
+
+================================================================================
 Type Alias Statements
 ================================================================================
 

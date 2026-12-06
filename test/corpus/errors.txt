@@ -1,4 +1,23 @@
 ====================================
+Type argument cannot have a default
+:error
+====================================
+
+x: list[T = str]
+
+---
+
+(module
+  (assignment
+    (identifier)
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (ERROR (identifier))
+          (type (identifier)))))))
+
+====================================
 An error before a string literal
 :error
 ====================================
