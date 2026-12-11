@@ -1516,3 +1516,54 @@ match x:
             (identifier)))
         (block
           (pass_statement))))))
+
+================================================================================
+Unary plus in number patterns
+================================================================================
+
+match x:
+    case +1:
+        pass
+    case +1.5 | -1:
+        pass
+    case [+1, -2]:
+        pass
+    case {+1: a}:
+        pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (match_statement
+    (identifier)
+    (block
+      (case_clause
+        (case_pattern
+          (integer))
+        (block
+          (pass_statement)))
+      (case_clause
+        (case_pattern
+          (union_pattern
+            (float)
+            (integer)))
+        (block
+          (pass_statement)))
+      (case_clause
+        (case_pattern
+          (list_pattern
+            (case_pattern
+              (integer))
+            (case_pattern
+              (integer))))
+        (block
+          (pass_statement)))
+      (case_clause
+        (case_pattern
+          (dict_pattern
+            (integer)
+            (case_pattern
+              (dotted_name
+                (identifier)))))
+        (block
+          (pass_statement))))))
