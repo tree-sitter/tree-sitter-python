@@ -562,7 +562,7 @@ module.exports = grammar({
       $.true,
       $.false,
       $.none,
-      seq(optional('-'), choice($.integer, $.float)),
+      seq(optional(choice('-', '+')), choice($.integer, $.float)),
       $.complex_pattern,
       $.dotted_name,
       '_',
