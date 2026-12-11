@@ -212,11 +212,17 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
 
     bool found_end_of_line = false;
     uint16_t indent_length = 0;
+
+    // Indentation measured before the first backslash continuation on the current line, or 0 if
+    // that line has none. CPython takes the indentation of a line from the whitespace before
+    // its first backslash, not from the whitespace of the lines the backslash joins in.
+    uint16_t continuation_indent_length = 0;
     int32_t first_comment_indent_length = -1;
     for (;;) {
         if (lexer->lookahead == '\n') {
             found_end_of_line = true;
             indent_length = 0;
+            continuation_indent_length = 0;
             skip(lexer);
         } else if (lexer->lookahead == ' ') {
             indent_length++;
@@ -245,7 +251,11 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
             skip(lexer);
             indent_length = 0;
+            continuation_indent_length = 0;
         } else if (lexer->lookahead == '\\') {
+            if (found_end_of_line && continuation_indent_length == 0) {
+                continuation_indent_length = indent_length;
+            }
             skip(lexer);
             if (lexer->lookahead == '\r') {
                 skip(lexer);
@@ -257,11 +267,16 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
         } else if (lexer->eof(lexer)) {
             indent_length = 0;
+            continuation_indent_length = 0;
             found_end_of_line = true;
             break;
         } else {
             break;
         }
+    }
+
+    if (found_end_of_line && continuation_indent_length > 0) {
+        indent_length = continuation_indent_length;
     }
 
     if (found_end_of_line) {
