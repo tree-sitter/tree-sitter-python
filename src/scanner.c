@@ -92,6 +92,16 @@ static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
 
+static inline bool is_line_break(int32_t character) { return character == '\n' || character == '\r'; }
+
+static inline void skip_line_break(TSLexer *lexer) {
+    bool is_cr = lexer->lookahead == '\r';
+    skip(lexer);
+    if (is_cr && lexer->lookahead == '\n') {
+        skip(lexer);
+    }
+}
+
 bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
@@ -200,7 +210,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 lexer->mark_end(lexer);
                 return true;
 
-            } else if (lexer->lookahead == '\n' && has_content && !is_triple(delimiter)) {
+            } else if (is_line_break(lexer->lookahead) && has_content && !is_triple(delimiter)) {
                 return false;
             }
             advance(lexer);
@@ -214,14 +224,14 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     uint16_t indent_length = 0;
     int32_t first_comment_indent_length = -1;
     for (;;) {
-        if (lexer->lookahead == '\n') {
+        if (is_line_break(lexer->lookahead)) {
             found_end_of_line = true;
             indent_length = 0;
-            skip(lexer);
+            skip_line_break(lexer);
         } else if (lexer->lookahead == ' ') {
             indent_length++;
             skip(lexer);
-        } else if (lexer->lookahead == '\r' || lexer->lookahead == '\f') {
+        } else if (lexer->lookahead == '\f') {
             indent_length = 0;
             skip(lexer);
         } else if (lexer->lookahead == '\t') {
@@ -240,17 +250,18 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             if (first_comment_indent_length == -1) {
                 first_comment_indent_length = (int32_t)indent_length;
             }
-            while (lexer->lookahead && lexer->lookahead != '\n') {
+            while (lexer->lookahead && !is_line_break(lexer->lookahead)) {
                 skip(lexer);
             }
-            skip(lexer);
+            if (!lexer->eof(lexer)) {
+                skip_line_break(lexer);
+            }
             indent_length = 0;
         } else if (lexer->lookahead == '\\') {
             skip(lexer);
-            if (lexer->lookahead == '\r') {
-                skip(lexer);
-            }
-            if (lexer->lookahead == '\n' || lexer->eof(lexer)) {
+            if (is_line_break(lexer->lookahead)) {
+                skip_line_break(lexer);
+            } else if (lexer->eof(lexer)) {
                 skip(lexer);
             } else {
                 return false;

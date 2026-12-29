@@ -35,6 +35,7 @@ const PREC = {
 };
 
 const SEMICOLON = ';';
+const LINE_BREAK = /\r\n?|\n/;
 
 module.exports = grammar({
   name: 'python',
@@ -1109,7 +1110,7 @@ module.exports = grammar({
         /U[a-fA-F\d]{8}/,
         /x[a-fA-F\d]{2}/,
         /\d{1,3}/,
-        /\r?\n/,
+        LINE_BREAK,
         /['"abfrntv\\]/,
         /N\{[^}]+\}/,
       ),
@@ -1120,7 +1121,7 @@ module.exports = grammar({
     format_specifier: $ => seq(
       ':',
       repeat(choice(
-        token(prec(1, /[^{}\n]+/)),
+        token(prec(1, /[^{}\r\n]+/)),
         alias($.interpolation, $.format_expression),
       )),
     ),
@@ -1193,9 +1194,9 @@ module.exports = grammar({
       $.primary_expression,
     )),
 
-    comment: _ => token(seq('#', /.*/)),
+    comment: _ => token(seq('#', /[^\r\n]*/)),
 
-    line_continuation: _ => token(seq('\\', choice(seq(optional('\r'), '\n'), '\0'))),
+    line_continuation: _ => token(seq('\\', choice(LINE_BREAK, '\0'))),
 
     positional_separator: _ => '/',
     keyword_separator: _ => '*',
