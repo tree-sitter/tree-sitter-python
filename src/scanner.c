@@ -301,19 +301,30 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     if (first_comment_indent_length == -1 && valid_symbols[STRING_START]) {
         Delimiter delimiter = new_delimiter();
 
-        bool has_flags = false;
-        while (lexer->lookahead) {
+        // A compound prefix pairs raw with bytes or interpolation in either
+        // order. Python 2 also permits a raw Unicode literal spelled ur.
+        unsigned prefix_length = 0;
+        while (prefix_length < 2) {
             if (lexer->lookahead == 'f' || lexer->lookahead == 'F' || lexer->lookahead == 't' ||
                 lexer->lookahead == 'T') {
+                if (prefix_length && !is_raw(&delimiter)) {
+                    return false;
+                }
                 set_format(&delimiter);
             } else if (lexer->lookahead == 'r' || lexer->lookahead == 'R') {
+                if (is_raw(&delimiter)) {
+                    return false;
+                }
                 set_raw(&delimiter);
             } else if (lexer->lookahead == 'b' || lexer->lookahead == 'B') {
+                if (prefix_length && !is_raw(&delimiter)) {
+                    return false;
+                }
                 set_bytes(&delimiter);
-            } else if (lexer->lookahead != 'u' && lexer->lookahead != 'U') {
+            } else if (prefix_length || (lexer->lookahead != 'u' && lexer->lookahead != 'U')) {
                 break;
             }
-            has_flags = true;
+            ++prefix_length;
             advance(lexer);
         }
 
@@ -352,9 +363,6 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             lexer->result_symbol = STRING_START;
             scanner->inside_interpolated_string = is_format(&delimiter);
             return true;
-        }
-        if (has_flags) {
-            return false;
         }
     }
 
